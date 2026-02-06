@@ -7,33 +7,26 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 def process_and_train():
-    # 1. Load Data
+# 1. Load Data - just grabbing the csv we made earlier
     df = pd.read_csv('advanced-car-ml-project/raw_car_data.csv')
-    print("--- Step 2: Processing & Data Cleaning ---")
+    print("Cleaning up the data...")
     
     # 2. Handling Missing Data
-    print(f"Missing values before: \n{df.isnull().sum()}")
-    # Strategy: Mean Imputation for numerical values
+    # Some rows are empty, so I'll just fill them with the average for now.
     df['Horsepower'] = df['Horsepower'].fillna(df['Horsepower'].mean())
     df['Weight_KG'] = df['Weight_KG'].fillna(df['Weight_KG'].mean())
-    print("Handled missing values using Mean Imputation.")
     
     # 3. Handling Outliers
-    # Identify outliers using Interquartile Range (IQR) for Price
+    # Getting rid of the super expensive cars that don't fit the pattern.
     Q1 = df['Price_USD'].quantile(0.25)
     Q3 = df['Price_USD'].quantile(0.75)
     IQR = Q3 - Q1
     upper_bound = Q3 + 1.5 * IQR
     
-    outliers = df[df['Price_USD'] > upper_bound]
-    print(f"Detected {len(outliers)} luxury outliers (Price > ${upper_bound:,.0f}).")
-    
-    # Strategy: Remove extreme outliers to improve model generalizability
     df_clean = df[df['Price_USD'] <= upper_bound]
-    print(f"Data size after outlier removal: {len(df_clean)} rows.")
     
     # 4. Feature Selection & Model Training
-    print("\n--- Step 3: Predictive Analysis (Machine Learning) ---")
+    # Training the model on HP, Weight, and Engine size.
     X = df_clean[['Horsepower', 'Weight_KG', 'Engine_Size_L']]
     y = df_clean['Price_USD']
     
